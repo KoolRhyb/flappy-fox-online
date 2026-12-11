@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Flappy Fox Online — Multiplayer Forest Arcade</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">FOX</span>
+        <div>
+          <h1>Flappy Fox Online</h1>
+          <p class="subtitle">Flap through the woods with friends</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="soundToggleBtn" class="btn btn-ghost" title="Toggle Sound">Sound: ON</button>
+      </div>
+    </header>
+
+    <main id="lobbyView" class="lobby-grid">
+      <section class="panel profile-panel">
+        <h2>Your Fox</h2>
+        <div class="fox-preview-wrap">
+          <canvas id="previewCanvas" width="140" height="100"></canvas>
+        </div>
+
+        <label class="field">
+          <span>Nickname</span>
+          <input id="playerNameInput" type="text" maxlength="16" placeholder="ForestFox" />
+        </label>
+
+        <div class="field">
+          <span>Fox Coat</span>
+          <div id="skinPicker" class="skin-picker">
+            <button class="skin-btn active" data-skin="red" title="Rusty Red"></button>
+            <button class="skin-btn" data-skin="arctic" title="Arctic White"></button>
+            <button class="skin-btn" data-skin="shadow" title="Midnight"></button>
+            <button class="skin-btn" data-skin="fennec" title="Golden Fennec"></button>
+            <button class="skin-btn" data-skin="sakura" title="Sakura Pink"></button>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="quick-actions">
+          <button id="soloPlayBtn" class="btn btn-secondary btn-full">Solo Practice</button>
+          <button id="openCreateBtn" class="btn btn-primary btn-full">+ Host New Server</button>
+        </div>
+
+        <div class="field join-code-row">
+          <input id="directCodeInput" type="text" maxlength="8" placeholder="Room Code (e.g. A4F9B1)" />
+          <button id="directJoinBtn" class="btn btn-secondary">Join</button>
+        </div>
+      </section>
+
+      <section class="panel servers-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Public Servers</h2>
+            <p class="muted">Join someone else's room and race live</p>
+          </div>
+          <div class="server-controls">
+            <input id="serverSearchInput" type="search" placeholder="Search servers..." />
+            <button id="refreshServersBtn" class="btn btn-ghost">Refresh</button>
+          </div>
+        </div>
+
+        <div id="serverList" class="server-list">
+          <div class="empty-state">Connecting to server browser...</div>
+        </div>
+      </section>
+    </main>
+
+    <main id="gameView" class="game-layout hidden">
+      <div class="game-main">
+        <div class="room-banner">
+          <div class="room-info">
+            <span id="roomCodeBadge" class="pill pill-code">SOLO</span>
+            <h2 id="roomTitle">Solo Practice</h2>
+            <span id="roomMetaBadge" class="pill">Classic</span>
+          </div>
+          <div class="room-actions">
+            <button id="hostStartBtn" class="btn btn-primary hidden">Start Round</button>
+            <button id="copyInviteBtn" class="btn btn-secondary hidden">Copy Invite Link</button>
+            <button id="leaveRoomBtn" class="btn btn-danger">Leave</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="gameCanvas" width="800" height="500"></canvas>
+          <div id="canvasOverlay" class="canvas-overlay hidden">
+            <div class="overlay-card">
+              <h3 id="overlayTitle">Ready?</h3>
+              <p id="overlaySubtitle">Press SPACE or Click / Tap to flap!</p>
+              <div id="overlayExtra" class="overlay-extra"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="game-sidebar">
+        <section class="panel sidebar-panel">
+          <h3>Foxes in Server</h3>
+          <ul id="leaderboardList" class="leaderboard"></ul>
+        </section>
+
+        <section id="chatPanel" class="panel sidebar-panel chat-panel">
+          <h3>Server Chat</h3>
+          <div id="chatMessages" class="chat-messages"></div>
+          <form id="chatForm" class="chat-form">
+            <input id="chatInput" type="text" maxlength="140" placeholder="Say hello..." autocomplete="off" />
+            <button type="submit" class="btn btn-primary">Send</button>
+          </form>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div id="createModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Host a Flappy Fox Server</h3>
+        <button id="closeCreateBtn" class="btn btn-ghost">X</button>
+      </div>
+      <form id="createServerForm" class="modal-form">
+        <label class="field">
+          <span>Server Name</span>
+          <input id="createNameInput" type="text" maxlength="28" value="Cozy Fox Den" required />
+        </label>
+
+        <div class="two-col">
+          <label class="field">
+            <span>Game Mode</span>
+            <select id="createModeSelect">
+              <option value="endless">Endless Lounge (Drop-in)</option>
+              <option value="royale">Survival Royale (Rounds)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Difficulty</span>
+            <select id="createDiffSelect">
+              <option value="chill">Chill Woods</option>
+              <option value="classic" selected>Classic</option>
+              <option value="turbo">Turbo Dash</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="two-col">
+          <label class="field">
+            <span>Max Foxes</span>
+            <input id="createMaxInput" type="number" min="2" max="20" value="10" />
+          </label>
+
+          <label class="field">
+            <span>Password (Optional)</span>
+            <input id="createPassInput" type="password" maxlength="24" placeholder="Leave blank for public" />
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Launch Server</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="passwordModal" class="modal hidden">
+    <div class="modal-card modal-small">
+      <div class="modal-header">
+        <h3>Private Server</h3>
+        <button id="closePassBtn" class="btn btn-ghost">X</button>
+      </div>
+      <form id="passwordForm" class="modal-form">
+        <p id="passServerLabel" class="muted"></p>
+        <label class="field">
+          <span>Password</span>
+          <input id="joinPasswordInput" type="password" maxlength="24" required />
+        </label>
+        <button type="submit" class="btn btn-primary btn-full">Join Server</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
